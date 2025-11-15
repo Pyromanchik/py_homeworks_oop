@@ -1,2 +1,11 @@
-/venv/
-/.idea/
+# PyCharm
+.idea/
+*.iml
+__pycache__/
+*.pyc
+.DS_Store
+*.log
+
+# Виртуальное окружение
+venv/
+env/
