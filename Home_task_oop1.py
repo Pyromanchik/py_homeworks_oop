@@ -64,10 +64,17 @@ class Mentor:
     def __str__(self):
         return f"Имя: {self.name}\nФамилия: {self.surname}"
 
+
 class Lecturer(Mentor):
     def __init__(self, name, surname):
         super().__init__(name, surname)
         self.grades = {}
+
+    def __str__(self):
+        avg_grade = self._calculate_avg_grade()
+        return (f"Имя: {self.name}\n"
+                f"Фамилия: {self.surname}\n"
+                f"Средняя оценка за лекции: {avg_grade:.1f}")
 
     def _calculate_avg_grade(self):
         if not self.grades:
@@ -76,12 +83,6 @@ class Lecturer(Mentor):
         for course_grades in self.grades.values():
             all_grades.extend(course_grades)
         return sum(all_grades) / len(all_grades) if all_grades else 0
-
-    def __str__(self):
-        avg_grade = self._calculate_avg_grade()
-        return (f"Имя: {self.name}\n"
-                f"Фамилия: {self.surname}\n"
-                f"Средняя оценка за лекции: {avg_grade:.1f}")
 
     def __lt__(self, other):
         if not isinstance(other, Lecturer):
@@ -98,15 +99,6 @@ class Lecturer(Mentor):
             return NotImplemented
         return self._calculate_avg_grade() == other._calculate_avg_grade()
 
-    def __gt__(self, other):
-        if not isinstance(other, Lecturer):
-            return NotImplemented
-        return self._calculate_avg_grade() > other._calculate_avg_grade()
-
-    def __ge__(self, other):
-        if not isinstance(other, Lecturer):
-            return NotImplemented
-        return self._calculate_avg_grade() >= other._calculate_avg_grade()
 
 class Reviewer(Mentor):
     def rate_hw(self, student, course, grade):
@@ -122,94 +114,141 @@ class Reviewer(Mentor):
         else:
             return 'Ошибка'
 
-# Демонстрация работы
-print("ДЕМОНСТРАЦИЯ")
 
-#Объекты
+# Функции для подсчета средних оценок
+def calculate_avg_hw_grade(students, course):
+    total_grades = []
+    for student in students:
+        if course in student.grades:
+            total_grades.extend(student.grades[course])
+
+    if not total_grades:
+        return 0
+    return sum(total_grades) / len(total_grades)
+
+
+def calculate_avg_lecture_grade(lecturers, course):
+    total_grades = []
+    for lecturer in lecturers:
+        if course in lecturer.grades:
+            total_grades.extend(lecturer.grades[course])
+
+    if not total_grades:
+        return 0
+    return sum(total_grades) / len(total_grades)
+
+
+# ПОЛЕВЫЕ ИСПЫТАНИЯ
+print("=== ПОЛЕВЫЕ ИСПЫТАНИЯ ===")
+
+# Создаем по 2 экземпляра каждого класса
+print("\n--- СОЗДАЕМ ОБЪЕКТЫ ---")
+
+# Лекторы
 lecturer1 = Lecturer('Иван', 'Иванов')
 lecturer2 = Lecturer('Петр', 'Петров')
-reviewer = Reviewer('Сергей', 'Сергеев')
-student1 = Student('Анна', 'Аннова', 'Ж')
-student2 = Student('Мария', 'Мариева', 'Ж')
 
-# Курсы
-lecturer1.courses_attached += ['Python', 'Java']
-lecturer2.courses_attached += ['Python', 'C++']
-reviewer.courses_attached += ['Python']
-student1.courses_in_progress += ['Python', 'Java']
-student2.courses_in_progress += ['Python']
+# Проверяющие
+reviewer1 = Reviewer('Сергей', 'Сергеев')
+reviewer2 = Reviewer('Анна', 'Андреева')
+
+# Студенты
+student1 = Student('Мария', 'Мариева', 'Ж')
+student2 = Student('Алексей', 'Алексеев', 'М')
+
+print("Объекты созданы успешно!")
+
+# Настраиваем курсы
+print("\n--- НАСТРАИВАЕМ КУРСЫ ---")
+
+lecturer1.courses_attached += ['Python', 'Java', 'Git']
+lecturer2.courses_attached += ['Python', 'C++', 'Django']
+
+reviewer1.courses_attached += ['Python', 'Java']
+reviewer2.courses_attached += ['C++', 'Django']
+
+student1.courses_in_progress += ['Python', 'Java', 'Git']
+student2.courses_in_progress += ['Python', 'C++', 'Django']
+
 student1.finished_courses += ['Введение в программирование']
-student2.finished_courses += ['Git']
+student2.finished_courses += ['Основы алгоритмов']
 
-# Оценки
-student1.rate_lecture(lecturer1, 'Python', 9)
-student1.rate_lecture(lecturer1, 'Python', 8)
-student2.rate_lecture(lecturer1, 'Python', 10)
+print("Курсы настроены!")
 
-student1.rate_lecture(lecturer2, 'Python', 7)
-student1.rate_lecture(lecturer2, 'Python', 6)
+# Вызываем все созданные методы
+print("\n--- ВЫЗЫВАЕМ МЕТОДЫ ---")
 
-reviewer.rate_hw(student1, 'Python', 9)
-reviewer.rate_hw(student1, 'Python', 10)
-reviewer.rate_hw(student2, 'Python', 8)
-reviewer.rate_hw(student2, 'Python', 7)
+# Оценка лекции
+print("Студенты оценивают лекции:")
+print(student1.rate_lecture(lecturer1, 'Python', 9))
+print(student1.rate_lecture(lecturer1, 'Python', 8))
+print(student1.rate_lecture(lecturer1, 'Java', 10))
+print(student1.rate_lecture(lecturer2, 'Python', 7))
+print(student1.rate_lecture(lecturer2, 'C++', 6))  # Ошибка - студент не изучает C++
 
-#  __str__
-print("\n--- Reviewer ---")
-print(reviewer)
+print(student2.rate_lecture(lecturer1, 'Python', 8))
+print(student2.rate_lecture(lecturer2, 'Python', 9))
+print(student2.rate_lecture(lecturer2, 'C++', 10))
+print(student2.rate_lecture(lecturer2, 'Django', 8))
 
-print("\n--- Lecturer 1 ---")
+# Проверка домашнего задания
+print("\nПроверяющие оценивают ДЗ:")
+print(reviewer1.rate_hw(student1, 'Python', 9))
+print(reviewer1.rate_hw(student1, 'Python', 10))
+print(reviewer1.rate_hw(student1, 'Java', 8))
+print(reviewer1.rate_hw(student2, 'Python', 7))  # Ошибка - reviewer1 не прикреплен к Python для student2
+
+print(reviewer2.rate_hw(student2, 'C++', 9))
+print(reviewer2.rate_hw(student2, 'C++', 8))
+print(reviewer2.rate_hw(student2, 'Django', 10))
+print(reviewer2.rate_hw(student1, 'Git', 7))  # Ошибка - reviewer2 не прикреплен к Git
+
+# __str__
+print("\n--- ТЕСТИРУЕМ __str__ ---")
+print("Reviewer 1:")
+print(reviewer1)
+print("\nReviewer 2:")
+print(reviewer2)
+
+print("\nLecturer 1:")
 print(lecturer1)
-
-print("\n--- Lecturer 2 ---")
+print("\nLecturer 2:")
 print(lecturer2)
 
-print("\n--- Student 1 ---")
+print("\nStudent 1:")
 print(student1)
-
-print("\n--- Student 2 ---")
+print("\nStudent 2:")
 print(student2)
 
 # Сравнение
-print("\n--- Сравнение лекторов ---")
+print("\n--- ТЕСТИРУЕМ СРАВНЕНИЕ ---")
 print(f"lecturer1 > lecturer2: {lecturer1 > lecturer2}")
 print(f"lecturer1 < lecturer2: {lecturer1 < lecturer2}")
 print(f"lecturer1 == lecturer2: {lecturer1 == lecturer2}")
 
-print("\n--- Сравнение студентов ---")
 print(f"student1 > student2: {student1 > student2}")
 print(f"student1 < student2: {student1 < student2}")
 print(f"student1 == student2: {student1 == student2}")
 
-# lecturer = Lecturer('Иван', 'Иванов')
-# reviewer = Reviewer('Пётр', 'Петров')
-# student = Student('Алёхина', 'Ольга', 'Ж')
-#
-# student.courses_in_progress += ['Python', 'Java']
-# lecturer.courses_attached += ['Python', 'C++']
-# reviewer.courses_attached += ['Python', 'C++']
-#
-# print(student.rate_lecture(lecturer, 'Python', 7))   # None (успешно)
-# print(student.rate_lecture(lecturer, 'Java', 8))     # Ошибка
-# print(student.rate_lecture(lecturer, 'С++', 8))      # Ошибка
-# print(student.rate_lecture(reviewer, 'Python', 6))   # Ошибка
+# Средние оценки
+print("\n--- ТЕСТИРУЕМ ФУНКЦИИ ПОДСЧЕТА ---")
 
-# print(lecturer.grades)  # {'Python': [7]}
-# best_student = Student('Ruoy', 'Eman', 'your_gender')
-# best_student.courses_in_progress += ['Python']
-#
-# cool_mentor = Mentor('Some', 'Buddy')
-# cool_mentor.courses_attached += ['Python']
-#
-# cool_mentor.rate_hw(best_student, 'Python', 10)
-# cool_mentor.rate_hw(best_student, 'Python', 10)
-# cool_mentor.rate_hw(best_student, 'Python', 10)
-#
-# print(best_student.grades)
-#
-# lecturer = Lecturer('Иван', 'Иванов')
-# reviewer = Reviewer('Пётр', 'Петров')
-# print(isinstance(lecturer, Mentor))  # True
-# print(isinstance(reviewer, Mentor))  # True
-# print(lecturer.courses_attached)     # []
-# print(reviewer.courses_attached)     # []
+students_list = [student1, student2]
+lecturers_list = [lecturer1, lecturer2]
+
+courses_to_check = ['Python', 'Java', 'C++', 'Django', 'Git']
+
+for course in courses_to_check:
+    avg_hw = calculate_avg_hw_grade(students_list, course)
+    avg_lecture = calculate_avg_lecture_grade(lecturers_list, course)
+
+    print(f"\nКурс: {course}")
+    print(f"Средняя оценка за ДЗ: {avg_hw:.1f}")
+    print(f"Средняя оценка за лекции: {avg_lecture:.1f}")
+
+# Все оценки
+print("\n--- ВСЕ ОЦЕНКИ ДЛЯ ПРОВЕРКИ ---")
+print(f"Оценки student1: {student1.grades}")
+print(f"Оценки student2: {student2.grades}")
+print(f"Оценки lecturer1: {lecturer1.grades}")
+print(f"Оценки lecturer2: {lecturer2.grades}")
